@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Good For Me</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0A0F1A;
+    --panel:#121A2B;
+    --panel-2:#0E1524;
+    --border:#1F2A40;
+    --teal:#35E0B0;
+    --amber:#F5A623;
+    --red:#FF5C5C;
+    --text:#EAF0F6;
+    --muted:#7C889D;
+    --muted-2:#4E5A70;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:'Space Grotesk',sans-serif;-webkit-font-smoothing:antialiased;}
+  ::selection{background:var(--teal);color:#0A0F1A;}
+  .mono{font-family:'IBM Plex Mono',monospace;}
+  button{font-family:inherit;cursor:pointer;}
+  input,textarea{font-family:inherit;}
+
+  #app{max-width:640px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;padding-bottom:90px;}
+
+  /* HEADER */
+  header{padding:22px 18px 14px;border-bottom:1px solid var(--border);position:sticky;top:0;background:rgba(10,15,26,0.92);backdrop-filter:blur(8px);z-index:10;}
+  .brand-row{display:flex;justify-content:space-between;align-items:baseline;}
+  .brand{font-size:20px;font-weight:700;letter-spacing:0.02em;}
+  .brand span{color:var(--teal);}
+  .datepill{font-size:11px;color:var(--muted);font-family:'IBM Plex Mono',monospace;letter-spacing:0.03em;}
+
+  .backup-row{display:flex;gap:8px;margin-top:10px;}
+  .backup-btn{flex:1;padding:8px 6px;border-radius:7px;border:1px solid var(--border);background:var(--panel-2);color:var(--muted);font-size:11px;font-family:'IBM Plex Mono',monospace;letter-spacing:0.02em;}
+  .backup-btn:active{border-color:var(--teal);color:var(--teal);}
+
+  /* PULSE STRIP - signature element */
+  .pulse-wrap{margin-top:14px;height:54px;position:relative;}
+  .pulse-wrap svg{width:100%;height:100%;display:block;}
+  .pulse-label{position:absolute;left:0;top:-16px;font-size:9px;color:var(--muted-2);letter-spacing:0.12em;text-transform:uppercase;font-family:'IBM Plex Mono',monospace;}
+
+  main{flex:1;padding:18px;}
+  section{display:none;}
+  section.active{display:block;animation:fadein 0.25s ease;}
+  @keyframes fadein{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:translateY(0);}}
+
+  h2{font-size:15px;font-weight:600;margin:0 0 12px;color:var(--text);letter-spacing:0.01em;}
+  .eyebrow{font-size:10px;text-transform:uppercase;letter-spacing:0.14em;color:var(--muted-2);font-family:'IBM Plex Mono',monospace;margin-bottom:4px;}
+
+  .card{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:16px;margin-bottom:14px;}
+  .card + .card{margin-top:14px;}
+
+  /* score readout */
+  .score-row{display:flex;align-items:center;gap:16px;}
+  .score-num{font-family:'IBM Plex Mono',monospace;font-size:38px;font-weight:600;line-height:1;}
+  .score-meta{flex:1;}
+  .score-tag{display:inline-block;font-size:10px;padding:3px 8px;border-radius:20px;font-family:'IBM Plex Mono',monospace;letter-spacing:0.04em;margin-bottom:4px;}
+  .score-desc{font-size:12px;color:var(--muted);}
+
+  /* inputs */
+  .field{margin-bottom:14px;}
+  .field label{display:block;font-size:11px;color:var(--muted);margin-bottom:6px;font-family:'IBM Plex Mono',monospace;letter-spacing:0.03em;}
+  .field input[type=number], .field input[type=text]{width:100%;background:var(--panel-2);border:1px solid var(--border);border-radius:8px;padding:10px 12px;color:var(--text);font-size:14px;}
+  .field input:focus{outline:none;border-color:var(--teal);}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+
+  .chip-set{display:flex;flex-wrap:wrap;gap:8px;}
+  .chip{padding:8px 12px;border-radius:20px;border:1px solid var(--border);background:var(--panel-2);color:var(--muted);font-size:12.5px;transition:all 0.15s;}
+  .chip.on{background:rgba(53,224,176,0.12);border-color:var(--teal);color:var(--teal);}
+
+  .habit-list{display:flex;flex-direction:column;gap:8px;}
+  .habit{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--panel-2);border-radius:8px;border:1px solid var(--border);cursor:pointer;}
+  .habit .box{width:18px;height:18px;border-radius:5px;border:1.5px solid var(--muted-2);flex-shrink:0;display:flex;align-items:center;justify-content:center;}
+  .habit.on .box{background:var(--teal);border-color:var(--teal);}
+  .habit.on .box:after{content:'✓';color:#0A0F1A;font-size:12px;font-weight:700;}
+  .habit-text{font-size:13px;color:var(--text);}
+  .habit.on .habit-text{color:var(--text);}
+
+  .btn{width:100%;padding:13px;border-radius:8px;border:none;background:var(--teal);color:#0A0F1A;font-weight:600;font-size:14px;margin-top:6px;}
+  .btn.secondary{background:transparent;border:1px solid var(--border);color:var(--text);}
+  .btn:active{transform:scale(0.98);}
+
+  /* revision */
+  .rev-item{display:flex;justify-content:space-between;align-items:center;padding:12px;background:var(--panel-2);border-radius:8px;border:1px solid var(--border);margin-bottom:8px;}
+  .rev-left{display:flex;flex-direction:column;gap:2px;}
+  .rev-subj{font-size:13.5px;font-weight:600;}
+  .rev-meta{font-size:10.5px;color:var(--muted-2);font-family:'IBM Plex Mono',monospace;}
+  .rev-btn{padding:7px 12px;border-radius:6px;border:1px solid var(--teal);background:transparent;color:var(--teal);font-size:11px;font-family:'IBM Plex Mono',monospace;}
+  .rev-btn.done{background:var(--teal);color:#0A0F1A;}
+  .empty{color:var(--muted-2);font-size:12.5px;text-align:center;padding:24px 10px;font-family:'IBM Plex Mono',monospace;}
+
+  /* rewards */
+  .bank{display:flex;justify-content:space-between;align-items:center;}
+  .bank-num{font-family:'IBM Plex Mono',monospace;font-size:30px;font-weight:600;color:var(--teal);}
+  .bank-label{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:0.1em;font-family:'IBM Plex Mono',monospace;}
+  .game{padding:12px;background:var(--panel-2);border:1px solid var(--border);border-radius:8px;margin-bottom:8px;}
+  .game-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;}
+  .game-name{font-size:13.5px;font-weight:600;}
+  .game-tag{font-size:9.5px;padding:2px 7px;border-radius:10px;background:rgba(53,224,176,0.1);color:var(--teal);font-family:'IBM Plex Mono',monospace;}
+  .game-why{font-size:11.5px;color:var(--muted);line-height:1.4;}
+
+  /* reflect */
+  textarea{width:100%;min-height:110px;background:var(--panel-2);border:1px solid var(--border);border-radius:8px;padding:12px;color:var(--text);font-size:13.5px;resize:vertical;line-height:1.5;}
+  textarea:focus{outline:none;border-color:var(--teal);}
+  .prompt{font-size:12px;color:var(--muted);font-style:italic;margin-bottom:8px;}
+  .book{display:flex;gap:10px;padding:10px;background:var(--panel-2);border-radius:8px;border:1px solid var(--border);margin-bottom:8px;align-items:flex-start;}
+  .book.active{border-color:var(--teal);}
+  .book-title{font-size:13px;font-weight:600;}
+  .book-why{font-size:11px;color:var(--muted);margin-top:2px;}
+  .book-pick{margin-left:auto;font-size:10px;color:var(--muted-2);font-family:'IBM Plex Mono',monospace;flex-shrink:0;}
+  .book.active .book-pick{color:var(--teal);}
+
+  /* nav */
+  nav{position:fixed;bottom:0;left:0;right:0;background:rgba(10,15,26,0.96);backdrop-filter:blur(10px);border-top:1px solid var(--border);display:flex;max-width:640px;margin:0 auto;}
+  .navbtn{flex:1;padding:12px 4px 10px;background:none;border:none;color:var(--muted-2);display:flex;flex-direction:column;align-items:center;gap:4px;font-size:9.5px;font-family:'IBM Plex Mono',monospace;letter-spacing:0.04em;text-transform:uppercase;}
+  .navbtn.active{color:var(--teal);}
+  .navbtn .dot{width:5px;height:5px;border-radius:50%;background:transparent;}
+  .navbtn.active .dot{background:var(--teal);}
+
+  .loading{text-align:center;padding:60px 20px;color:var(--muted-2);font-family:'IBM Plex Mono',monospace;font-size:12px;}
+</style>
+</head>
+<body>
+<div id="app"><div class="loading">loading good for me…</div></div>
+
+<script>
+const STORAGE_KEY = 'good-for-me-state-v1';
+const SUBJECTS = ['Physics','Chemistry','Botany','Zoology'];
+const REVISION_OFFSETS = [1,3,7,14];
+
+const GAMES = [
+  {name:'Chess (puzzles, timed)', tag:'10-15 min', why:'Single sitting, sharpens the same pattern-recognition muscle you need for physics numericals. No login streaks trying to guilt you back in.'},
+  {name:'Sudoku / Nonograms', tag:'10-20 min', why:'Closed-ended — it ends when you solve it. No infinite scroll, no matchmaking queue eating your break.'},
+  {name:'2048 or a puzzle roguelike', tag:'5-10 min', why:'Short session length by design. Good for a Pomodoro break, bad for spiraling into an hour.'},
+  {name:'One offline story game (occasional)', tag:'weekend only', why:'Single-player, no live-service pressure. Fine as a reward after a real week, not a daily habit.'},
+];
+const GAME_WARN = 'Skip anything with daily login rewards, battle passes, or PvP ranking — those are built to punish you for stopping, which is exactly the opposite of what you need right now.';
+
+const BOOKS = [
+  {title:'Atomic Habits — James Clear', why:'Directly useful: explains why you go hard one day and zero the next, and how to fix the system instead of relying on motivation.'},
+  {title:'Deep Work — Cal Newport', why:'For building actual multi-hour focus blocks instead of fragmented study sessions.'},
+  {title:'The Almanack of Naval Ravikant', why:'Short chapters, good for winding down at night without doom-scrolling.'},
+  {title:'A short story collection (fiction, your call)', why:'Pure pleasure reading. Not everything has to optimize you — this is the one exception.'},
+];
+
+const JOURNAL_PROMPTS = [
+  "What did you actually do today, no spin?",
+  "Where did the time go that wasn't studying?",
+  "One thing you're avoiding — why?",
+  "If a stranger read your day's log, would they call you consistent?",
+  "What's the honest reason for today's score — not the excuse, the reason.",
+  "What would tomorrow-you thank you for doing today?",
+];
+
+function todayStr(d=new Date()){ return d.toISOString().split('T')[0]; }
+function daysAgo(n){ const d=new Date(); d.setDate(d.getDate()-n); return todayStr(d); }
+function dayLabel(offset){ if(offset===0) return 'Today'; const d=new Date(); d.setDate(d.getDate()-offset); return d.toLocaleDateString('en-US',{weekday:'short'}); }
+
+function emptyDay(){
+  return { studyHours:'', questions:'', subjects:[], habits:{read:false,journal:false,nophone:false,sleep:false}, journal:'', revisionsDone:[] };
+}
+
+function scoreForDay(day){
+  if(!day) return 0;
+  const hrs = parseFloat(day.studyHours)||0;
+  const q = parseFloat(day.questions)||0;
+  const hrScore = Math.min(hrs/6,1)*45;
+  const qScore = Math.min(q/60,1)*30;
+  const habitCount = Object.values(day.habits||{}).filter(Boolean).length;
+  const habitScore = (habitCount/4)*25;
+  return Math.round(hrScore+qScore+habitScore);
+}
+
+function scoreColor(score){
+  if(score>=70) return {c:'var(--teal)', label:'ON TRACK', bg:'rgba(53,224,176,0.12)'};
+  if(score>=40) return {c:'var(--amber)', label:'PARTIAL', bg:'rgba(245,166,35,0.12)'};
+  return {c:'var(--red)', label:'ZERO DAY', bg:'rgba(255,92,92,0.12)'};
+}
+
+let state = { days:{}, activeBook:0, gameBank:0 };
+let activeTab = 'today';
+
+let storageBroken = false;
+let lastSaved = null;
+
+async function loadState(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(raw){ state = JSON.parse(raw); lastSaved = localStorage.getItem(STORAGE_KEY+'-ts'); }
+  }catch(e){
+    storageBroken = true; // sandboxed preview or storage disabled — runs in-memory this session
+  }
+  if(!state.days) state.days = {};
+  if(state.activeBook===undefined) state.activeBook = 0;
+  if(state.gameBank===undefined) state.gameBank = 0;
+  render();
+}
+async function saveState(){
+  if(storageBroken) return; // in-memory only this session
+  try{
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    lastSaved = new Date().toISOString();
+    localStorage.setItem(STORAGE_KEY+'-ts', lastSaved);
+  }catch(e){
+    storageBroken = true;
+  }
+}
+
+function getDay(dateStr){
+  if(!state.days[dateStr]) state.days[dateStr] = emptyDay();
+  return state.days[dateStr];
+}
+
+function recomputeGameBank(){
+  // earn 5 min of game time per 10 discipline points today, capped
+  const t = getDay(todayStr());
+  const score = scoreForDay(t);
+  state.gameBank = Math.round(score/10)*5;
+}
+
+function pulseSVG(){
+  const points = [];
+  const n = 14;
+  const w = 640, h = 54, step = w/(n-1);
+  const scores = [];
+  for(let i=n-1;i>=0;i--){ scores.push(scoreForDay(state.days[daysAgo(i)])); }
+  scores.forEach((s,i)=>{
+    const x = i*step;
+    const y = h - (s/100)*(h-10) - 5;
+    points.push([x,y,s]);
+  });
+  let path = `M0,${h/2}`;
+  points.forEach((p,i)=>{
+    path += ` L${p[0].toFixed(1)},${p[1].toFixed(1)}`;
+  });
+  const dots = points.map(p=>{
+    const col = p[2]>=70?'#35E0B0':p[2]>=40?'#F5A623':(p[2]===0?'#2A3448':'#FF5C5C');
+    return `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3" fill="${col}"/>`;
+  }).join('');
+  return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">
+    <path d="${path}" fill="none" stroke="#35E0B0" stroke-width="1.5" opacity="0.55" vector-effect="non-scaling-stroke"/>
+    ${dots}
+  </svg>`;
+}
+
+function revisionQueue(){
+  const today = todayStr();
+  const due = [];
+  REVISION_OFFSETS.forEach(off=>{
+    const dateStr = daysAgo(off);
+    const day = state.days[dateStr];
+    if(day && day.subjects && day.subjects.length){
+      day.subjects.forEach(subj=>{
+        const key = dateStr+'|'+subj;
+        due.push({ subj, studiedOn: dateStr, offset: off, key, done: (getDay(today).revisionsDone||[]).includes(key) });
+      });
+    }
+  });
+  // dedupe by subject, keep earliest-due (smallest offset closest to schedule)
+  const seen = {};
+  due.forEach(d=>{ if(!seen[d.subj] || d.offset < seen[d.subj].offset) seen[d.subj]=d; });
+  return Object.values(seen);
+}
+
+function toggleRevision(key){
+  const t = getDay(todayStr());
+  if(!t.revisionsDone) t.revisionsDone=[];
+  const i = t.revisionsDone.indexOf(key);
+  if(i>-1) t.revisionsDone.splice(i,1); else t.revisionsDone.push(key);
+  saveState(); render();
+}
+
+function toggleSubject(subj){
+  const t = getDay(todayStr());
+  const i = t.subjects.indexOf(subj);
+  if(i>-1) t.subjects.splice(i,1); else t.subjects.push(subj);
+  saveState(); render();
+}
+function toggleHabit(k){
+  const t = getDay(todayStr());
+  t.habits[k] = !t.habits[k];
+  saveState(); render();
+}
+function updateField(field,val){
+  const t = getDay(todayStr());
+  t[field] = val;
+  saveState(); render();
+}
+function setTab(tab){ activeTab = tab; render(); }
+function pickBook(i){ state.activeBook = i; saveState(); render(); }
+
+function exportData(){
+  const dataStr = JSON.stringify(state, null, 2);
+  const blob = new Blob([dataStr], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `good-for-me-backup-${todayStr()}.json`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+function importData(event){
+  const file = event.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    try{
+      const imported = JSON.parse(e.target.result);
+      if(!imported || typeof imported !== 'object' || !('days' in imported)){
+        throw new Error('not a valid backup');
+      }
+      state = imported;
+      if(!state.days) state.days = {};
+      if(state.activeBook===undefined) state.activeBook = 0;
+      if(state.gameBank===undefined) state.gameBank = 0;
+      saveState();
+      render();
+    }catch(err){
+      alert("That doesn't look like a Good For Me backup file.");
+    }
+  };
+  reader.readAsText(file);
+  event.target.value = '';
+}
+
+function render(){
+  const app = document.getElementById('app');
+  const today = todayStr();
+  const t = getDay(today);
+  const score = scoreForDay(t);
+  const sc = scoreColor(score);
+  recomputeGameBank();
+  const promptIdx = new Date().getDate() % JOURNAL_PROMPTS.length;
+
+  app.innerHTML = `
+    <header>
+      <div class="brand-row">
+        <div class="brand">GOOD <span>FOR</span> ME</div>
+        <div class="datepill">${new Date().toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})}</div>
+      </div>
+      <div class="pulse-wrap">
+        <div class="pulse-label">14-day discipline pulse</div>
+        ${pulseSVG()}
+      </div>
+    </header>
+    <main>
+      <section id="sec-today" class="${activeTab==='today'?'active':''}">
+        <div class="card">
+          <div class="score-row">
+            <div class="score-num" style="color:${sc.c}">${score}</div>
+            <div class="score-meta">
+              <span class="score-tag" style="background:${sc.bg};color:${sc.c}">${sc.label}</span>
+              <div class="score-desc">Today's discipline score, out of 100</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="eyebrow">Log today</div>
+          <div class="row2">
+            <div class="field">
+              <label>Hours studied</label>
+              <input type="number" step="0.5" min="0" placeholder="e.g. 5" value="${t.studyHours}" oninput="updateField('studyHours', this.value)">
+            </div>
+            <div class="field">
+              <label>Questions solved</label>
+              <input type="number" min="0" placeholder="e.g. 45" value="${t.questions}" oninput="updateField('questions', this.value)">
+            </div>
+          </div>
+          <div class="field">
+            <label>Subjects touched</label>
+            <div class="chip-set">
+              ${SUBJECTS.map(s=>`<button class="chip ${t.subjects.includes(s)?'on':''}" onclick="toggleSubject('${s}')">${s}</button>`).join('')}
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="eyebrow">Non-negotiables</div>
+          <div class="habit-list">
+            <div class="habit ${t.habits.read?'on':''}" onclick="toggleHabit('read')"><div class="box"></div><div class="habit-text">Read 20 min (book, not reels)</div></div>
+            <div class="habit ${t.habits.journal?'on':''}" onclick="toggleHabit('journal')"><div class="box"></div><div class="habit-text">Wrote in journal</div></div>
+            <div class="habit ${t.habits.nophone?'on':''}" onclick="toggleHabit('nophone')"><div class="box"></div><div class="habit-text">No phone in first hour after waking</div></div>
+            <div class="habit ${t.habits.sleep?'on':''}" onclick="toggleHabit('sleep')"><div class="box"></div><div class="habit-text">Slept 7+ hours last night</div></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="sec-revise" class="${activeTab==='revise'?'active':''}">
+        <div class="card">
+          <h2>Due today</h2>
+          ${revisionQueueHTML()}
+        </div>
+        <div class="card">
+          <div class="eyebrow">How this works</div>
+          <div class="score-desc">Every subject you log gets auto-scheduled for revision at +1, +3, +7 and +14 days. Mark it done when you actually revise it — not when you plan to.</div>
+        </div>
+      </section>
+
+      <section id="sec-rewards" class="${activeTab==='rewards'?'active':''}">
+        <div class="card">
+          <div class="eyebrow">Game time bank</div>
+          <div class="bank">
+            <div>
+              <div class="bank-num">${state.gameBank}<span style="font-size:14px;color:var(--muted)"> min</span></div>
+              <div class="bank-label">earned today</div>
+            </div>
+          </div>
+          <div class="score-desc" style="margin-top:8px">Earned at 5 min per 10 discipline points. Hit 70+ and you've earned a real break — hit 0 and the bank stays at 0. That's the deal.</div>
+        </div>
+        <div class="card">
+          <h2>If you're playing, play these</h2>
+          ${GAMES.map(g=>`
+            <div class="game">
+              <div class="game-top"><div class="game-name">${g.name}</div><div class="game-tag">${g.tag}</div></div>
+              <div class="game-why">${g.why}</div>
+            </div>
+          `).join('')}
+          <div class="score-desc" style="margin-top:6px">${GAME_WARN}</div>
+        </div>
+      </section>
+
+      <section id="sec-reflect" class="${activeTab==='reflect'?'active':''}">
+        <div class="card">
+          <h2>Journal</h2>
+          <div class="prompt">"${JOURNAL_PROMPTS[promptIdx]}"</div>
+          <textarea placeholder="Two or three honest lines. No spin." oninput="updateField('journal', this.value)">${t.journal||''}</textarea>
+        </div>
+        <div class="card">
+          <h2>Reading right now</h2>
+          ${BOOKS.map((b,i)=>`
+            <div class="book ${state.activeBook===i?'active':''}" onclick="pickBook(${i})">
+              <div>
+                <div class="book-title">${b.title}</div>
+                <div class="book-why">${b.why}</div>
+              </div>
+              <div class="book-pick">${state.activeBook===i?'CURRENT':'PICK'}</div>
+            </div>
+          `).join('')}
+        </div>
+      </section>
+
+      <section id="sec-sync" class="${activeTab==='sync'?'active':''}">
+        <div class="card">
+          <div class="eyebrow">Storage status</div>
+          <div class="score-desc" style="margin-top:2px">
+            ${storageBroken
+              ? `<span style="color:var(--red)">Not saving to this device right now.</span> This preview sandbox blocks it — open the saved HTML file directly in your phone's browser (not inside Claude) and this switches on automatically.`
+              : `<span style="color:var(--teal)">Saving to this device.</span> Everything lives in this browser's local storage — nothing goes to a server.`}
+          </div>
+          ${lastSaved ? `<div class="rev-meta" style="margin-top:8px">last saved: ${new Date(lastSaved).toLocaleString()}</div>` : ''}
+        </div>
+
+        <div class="card">
+          <h2>Move to another device</h2>
+          <div class="score-desc" style="margin-bottom:12px">Local storage stays on this device only — nothing syncs automatically. Export a backup file here, send it to your other phone, then Import it there.</div>
+          <button class="btn" onclick="exportData()">Export backup (.json)</button>
+          <button class="btn secondary" onclick="document.getElementById('importFile').click()">Import backup</button>
+          <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
+        </div>
+
+        <div class="card">
+          <div class="eyebrow">Heads up</div>
+          <div class="score-desc">Importing replaces everything currently on this device. Export first if you don't want to lose today's entries.</div>
+        </div>
+      </section>
+    </main>
+    <nav>
+      <button class="navbtn ${activeTab==='today'?'active':''}" onclick="setTab('today')"><span class="dot"></span>Today</button>
+      <button class="navbtn ${activeTab==='revise'?'active':''}" onclick="setTab('revise')"><span class="dot"></span>Revise</button>
+      <button class="navbtn ${activeTab==='rewards'?'active':''}" onclick="setTab('rewards')"><span class="dot"></span>Rewards</button>
+      <button class="navbtn ${activeTab==='reflect'?'active':''}" onclick="setTab('reflect')"><span class="dot"></span>Reflect</button>
+      <button class="navbtn ${activeTab==='sync'?'active':''}" onclick="setTab('sync')"><span class="dot"></span>Sync</button>
+    </nav>
+  `;
+}
+
+function revisionQueueHTML(){
+  const q = revisionQueue();
+  if(!q.length) return `<div class="empty">Nothing scheduled today.<br>Log subjects on the Today tab and this fills up automatically.</div>`;
+  return q.map(item=>`
+    <div class="rev-item">
+      <div class="rev-left">
+        <div class="rev-subj">${item.subj}</div>
+        <div class="rev-meta">studied ${item.offset}d ago</div>
+      </div>
+      <button class="rev-btn ${item.done?'done':''}" onclick="toggleRevision('${item.key}')">${item.done?'DONE':'MARK DONE'}</button>
+    </div>
+  `).join('');
+}
+
+loadState();
+</script>
+</body>
+</html>
